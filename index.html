@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalp</title>
+  <style>
+    :root{
+      --bg:#07070c;
+      --text:#ffffff;
+      --pink:#ff2d55;
+      --pink2:#ff4fd8;
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      background: radial-gradient(1200px 700px at 50% 35%, #1b1b28 0%, var(--bg) 60%, #050508 100%);
+      color:var(--text);
+      font-family: "Segoe Script", "Brush Script MT", cursive;
+      overflow:hidden;
+    }
+
+    /* Background layers */
+    #stars{
+      position:fixed;
+      inset:0;
+      width:100vw;
+      height:100vh;
+      z-index:0;
+    }
+
+    #hearts{
+      position:fixed;
+      inset:0;
+      z-index:1;
+      pointer-events:none;
+      overflow:hidden;
+    }
+
+    /* Center content */
+    .stage{
+      position:relative;
+      z-index:2;
+      display:grid;
+      place-items:center;
+      width:min(520px, 92vw);
+      padding:26px 18px 20px;
+      border-radius:28px;
+      background:rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.10);
+      backdrop-filter: blur(10px);
+      box-shadow:0 20px 70px rgba(0,0,0,0.55);
+    }
+
+    /* Floating mini-hearts */
+    /* Floating mini-hearts – WHITE */
+    .mini-heart{
+      position:absolute;
+      bottom:-40px;
+      transform:rotate(-45deg);
+      background:#ffffff;
+      opacity:0.9;
+      filter:drop-shadow(0 8px 16px rgba(255,255,255,0.45));
+      animation:floatUp linear 1;
+      will-change:transform,opacity;
+    }
+
+    .mini-heart::before,
+    .mini-heart::after{
+      content:"";
+      position:absolute;
+      width:100%;
+      height:100%;
+      background:inherit;
+      border-radius:50%;
+    }
+
+    .mini-heart::before{ top:-50%; left:0; }
+    .mini-heart::after{ top:0; left:50%; }
+
+    @keyframes floatUp{
+      0%{ transform:translateY(0) rotate(-45deg) scale(1); opacity:0; }
+      12%{ opacity:0.9; }
+      100%{ transform:translateY(-110vh) rotate(-45deg) scale(1.1); opacity:0; }
+    }
+
+    /* Main heart (SVG) – tek ve temiz tanım */
+    .heart-svg{
+      width:clamp(260px, 48vw, 520px);
+      height:auto;
+      filter:
+        drop-shadow(0 22px 45px rgba(255,45,85,0.45))
+        drop-shadow(0 0 34px rgba(255,79,216,0.35));
+      will-change: transform;
+      animation: slowbeat 3s ease-in-out infinite;
+    }
+
+    /* Slow, calm heartbeat (no music) */
+    .heart-svg{
+      animation: slowbeat 2.8s ease-in-out infinite;
+    }
+
+    @keyframes slowbeat{
+      0%{ transform:scale(1.0); }
+      18%{ transform:scale(1.06); }
+      36%{ transform:scale(1.0); }
+      52%{ transform:scale(1.09); }
+      70%{ transform:scale(1.0); }
+      100%{ transform:scale(1.0); }
+    }
+    }
+
+    /* Text inside heart */
+    .heart-text{
+      width:100%;
+      height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      font-family: "Segoe Script", "Comic Sans MS", cursive;
+      font-weight: 700;
+      font-size: clamp(34px, 4.8vw, 54px);
+      line-height: 1.25;
+      letter-spacing: 0em;
+      color:#fff;
+      
+      text-shadow:
+        0 2px 6px rgba(0,0,0,0.35),
+        0 0 10px rgba(255,255,255,0.55),
+        0 0 18px rgba(255,79,216,0.35);
+      animation: textGlow 1.15s infinite ease-in-out;
+      pointer-events:none;
+      user-select:none;
+    }
+
+    .heart-text span{ display:block; }
+
+    @keyframes textGlow{
+      0%, 100%{
+        opacity: 0.92;
+        text-shadow:
+          0 2px 6px rgba(0,0,0,0.35),
+          0 0 10px rgba(255,255,255,0.45),
+          0 0 18px rgba(255,79,216,0.28);
+      }
+      10%{
+        opacity: 1;
+        text-shadow:
+          0 2px 8px rgba(0,0,0,0.35),
+          0 0 14px rgba(255,255,255,0.7),
+          0 0 28px rgba(255,79,216,0.6);
+      }
+      28%{
+        opacity: 1;
+        text-shadow:
+          0 2px 8px rgba(0,0,0,0.35),
+          0 0 16px rgba(255,255,255,0.75),
+          0 0 34px rgba(255,79,216,0.75);
+      }
+    }
+
+    /* White tulip FRAME – düzgün ve sık */
+    .tulips{
+      position:absolute;
+      inset:-18px;
+      pointer-events:none;
+    }
+
+    .tulip{
+      position:absolute;
+      font-size:26px;
+      filter: grayscale(1) brightness(2) drop-shadow(0 6px 10px rgba(255,255,255,0.25));
+      opacity:0.95;
+      animation: tulipFloat 6s ease-in-out infinite;
+    }
+
+    /* Top row */
+    .tulip.t{ top:0; }
+    /* Bottom row */
+    .tulip.b{ bottom:0; }
+    /* Left column */
+    .tulip.l{ left:0; }
+    /* Right column */
+    .tulip.r{ right:0; }
+
+    @keyframes tulipFloat{
+      0%,100%{ transform:translateY(0); }
+      50%{ transform:translateY(-6px); }
+    }
+      50%{ transform:translateY(-6px); }
+    }
+      50%{ transform:translateY(-10px) rotate(2deg); }
+    }
+
+    /* Signature */
+    .signature{
+      margin-top:14px;
+      font-size:12px;
+      font-style:italic;
+      opacity:0.65;
+      letter-spacing:0.12em;
+      user-select:none;
+    }
+
+    
+
+    /* Keep foreignObject text crisp */
+    .heart-svg foreignObject{ overflow: visible; }
+  </style>
+</head>
+<body>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div id="hearts" aria-hidden="true"></div>
+
+  <main class="stage">
+    <!-- White tulips around the heart -->
+    <div class="tulips" aria-hidden="true">
+      <!-- Top frame -->
+      <span class="tulip t" style="left:5%">🌷</span><span class="tulip t" style="left:15%">🌷</span><span class="tulip t" style="left:25%">🌷</span><span class="tulip t" style="left:35%">🌷</span><span class="tulip t" style="left:45%">🌷</span><span class="tulip t" style="left:55%">🌷</span><span class="tulip t" style="left:65%">🌷</span><span class="tulip t" style="left:75%">🌷</span><span class="tulip t" style="left:85%">🌷</span>
+
+      <!-- Bottom frame -->
+      <span class="tulip b" style="left:5%">🌷</span><span class="tulip b" style="left:15%">🌷</span><span class="tulip b" style="left:25%">🌷</span><span class="tulip b" style="left:35%">🌷</span><span class="tulip b" style="left:45%">🌷</span><span class="tulip b" style="left:55%">🌷</span><span class="tulip b" style="left:65%">🌷</span><span class="tulip b" style="left:75%">🌷</span><span class="tulip b" style="left:85%">🌷</span>
+
+      <!-- Left frame -->
+      <span class="tulip l" style="top:15%">🌷</span><span class="tulip l" style="top:30%">🌷</span><span class="tulip l" style="top:45%">🌷</span><span class="tulip l" style="top:60%">🌷</span><span class="tulip l" style="top:75%">🌷</span>
+
+      <!-- Right frame -->
+      <span class="tulip r" style="top:15%">🌷</span><span class="tulip r" style="top:30%">🌷</span><span class="tulip r" style="top:45%">🌷</span><span class="tulip r" style="top:60%">🌷</span><span class="tulip r" style="top:75%">🌷</span>
+    </div>
+    <svg class="heart-svg" id="heart" viewBox="0 0 512 512" aria-label="Kalp" role="img">
+      <defs>
+        <linearGradient id="heartGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ff2d55"/>
+          <stop offset="100%" stop-color="#ff4fd8"/>
+        </linearGradient>
+        <clipPath id="heartClip">
+          <path d="M256 472s-48-44-96-84C96 336 32 288 32 192 32 120 88 64 160 64c48 0 80 24 96 48 16-24 48-48 96-48 72 0 128 56 128 128 0 96-64 144-128 196-48 40-96 84-96 84z"/>
+        </clipPath>
+      </defs>
+
+      <path d="M256 472s-48-44-96-84C96 336 32 288 32 192 32 120 88 64 160 64c48 0 80 24 96 48 16-24 48-48 96-48 72 0 128 56 128 128 0 96-64 144-128 196-48 40-96 84-96 84z"
+            fill="url(#heartGrad)"/>
+
+      <!-- Text centered INSIDE heart using pure SVG (guaranteed center) -->
+      <text x="256" y="210" text-anchor="middle" dominant-baseline="middle"
+            fill="#ffffff" font-family="Segoe Script, Brush Script MT, cursive"
+            font-size="38" font-weight="700"
+            style="text-shadow:0 2px 6px rgba(0,0,0,.35),0 0 12px rgba(255,255,255,.6),0 0 22px rgba(255,79,216,.5)">
+        <tspan x="256" dy="0">Melisiiiimmmmmm</tspan>
+        <tspan x="256" dy="1.15em">hayatımın anlamı</tspan>
+        <tspan x="256" dy="1.15em">seniiii coook kocaman</tspan>
+        <tspan x="256" dy="1.15em">seviyorum</tspan>
+      </text>
+    </svg>
+
+    <div class="signature">— keros</div>
+    
+  </main>
+
+  
+
+  <script>
+    // Expected behavior:
+    // - One big heart centered with text inside.
+    // - Stars + floating mini-hearts in the background.
+    // - Clicking the music icon plays/pauses audio.
+    // - While audio is playing, the heart "beats" in sync.
+
+    // --- Minimal self-tests (no frameworks) ---
+    (function runSelfTests(){
+      const required = ['stars', 'hearts', 'heart'];
+      for (const id of required) {
+        console.assert(document.getElementById(id), 'Missing element #' + id);
+      }
+      console.assert(document.characterSet && document.characterSet.toLowerCase().includes('utf'), 'Tip: save as UTF-8');
+    })();
+
+    // --- Floating hearts (ambient + mouse) ---
+    const heartsWrap = document.getElementById('hearts');
+
+    function spawnHeart(x, y) {
+      const h = document.createElement('div');
+      h.className = 'mini-heart';
+
+      const size = Math.random() * 18 + 10;
+      h.style.width = size + 'px';
+      h.style.height = size + 'px';
+      h.style.borderRadius = '6px';
+      h.style.animationDuration = (6 + Math.random() * 6) + 's';
+
+      if (typeof x !== 'number' || typeof y !== 'number') {
+        h.style.left = Math.random() * 100 + 'vw';
+        h.style.bottom = '-40px';
+        h.style.top = 'auto';
+      } else {
+        const jitterX = (Math.random() - 0.5) * 18;
+        const jitterY = (Math.random() - 0.5) * 18;
+        h.style.left = (x + jitterX) + 'px';
+        h.style.top = (y + jitterY) + 'px';
+        h.style.bottom = 'auto';
+      }
+
+      heartsWrap.appendChild(h);
+      setTimeout(() => h.remove(), 12000);
+    }
+
+    setInterval(() => spawnHeart(), 520);
+
+    let lastSpawn = 0;
+    function spawnFromEvent(e) {
+      const now = performance.now();
+      if (now - lastSpawn < 40) return;
+      lastSpawn = now;
+      spawnHeart(e.clientX, e.clientY);
+    }
+
+    window.addEventListener('pointermove', spawnFromEvent, { passive: true });
+    window.addEventListener('click', (e) => {
+      for (let i = 0; i < 10; i++) spawnHeart(e.clientX, e.clientY);
+    });
+
+    // --- Starfield background (canvas) ---
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+    let W, H, DPR;
+    let stars = [];
+
+    function rand(min, max) { return Math.random() * (max - min) + min; }
+
+    function makeStar() {
+      return {
+        x: rand(0, W),
+        y: rand(0, H),
+        r: rand(0.6, 1.8),
+        a: rand(0.25, 0.95),
+        tw: rand(0.004, 0.02),
+        vx: rand(-0.03, 0.03),
+        vy: rand(0.02, 0.08)
+      };
+    }
+
+    (function testMakeStar(){
+      W = 100; H = 100;
+      const s = makeStar();
+      console.assert(typeof s.x === 'number' && typeof s.y === 'number', 'Star x/y should be numbers');
+      console.assert(typeof s.vx === 'number' && typeof s.vy === 'number', 'Star velocities should be numbers');
+      console.assert('r' in s && 'a' in s && 'tw' in s, 'Star should have r/a/tw');
+    })();
+
+    function resize() {
+      DPR = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      W = Math.floor(window.innerWidth);
+      H = Math.floor(window.innerHeight);
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+      const count = Math.floor((W * H) / 9000);
+      stars = Array.from({ length: Math.max(80, Math.min(260, count)) }, () => makeStar());
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      for (const s of stars) {
+        s.x += s.vx; s.y += s.vy;
+        if (s.y > H + 5) { s.y = -5; s.x = rand(0, W); }
+        if (s.x < -5) s.x = W + 5;
+        if (s.x > W + 5) s.x = -5;
+        s.a += (Math.random() - 0.5) * s.tw;
+        s.a = Math.max(0.15, Math.min(0.95, s.a));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,' + s.a + ')';
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    draw();
+  </script>
+</body>
+</html>
